@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Self-hosted fonts (latin subset) — avoids external requests in preview */
+@font-face {
+  font-family: "Silkscreen";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/silkscreen-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Silkscreen";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/silkscreen-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibmplexmono-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibmplexmono-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/ibmplexmono-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/ibmplexmono-700.woff2") format("woff2");
+}
+
+/* ── Teleport Chamber design system: obsidian + portal violet ───────────── */
+
+@layer base {
+  :root {
+    --background: 245 30% 5%;
+    --foreground: 255 25% 93%;
+
+    --card: 246 24% 9%;
+    --card-foreground: 255 25% 93%;
+
+    --popover: 246 28% 8%;
+    --popover-foreground: 255 25% 93%;
+
+    --primary: 263 84% 66%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 248 20% 14%;
+    --secondary-foreground: 255 25% 90%;
+
+    --muted: 248 18% 14%;
+    --muted-foreground: 252 12% 55%;
+
+    --accent: 190 90% 55%;
+    --accent-foreground: 240 30% 8%;
+
+    --destructive: 0 80% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 252 20% 16%;
+    --input: 252 20% 16%;
+    --ring: 263 84% 66%;
+
+    --radius: 0.125rem;
+
+    --sidebar-background: 246 24% 9%;
+    --sidebar-foreground: 255 25% 93%;
+    --sidebar-primary: 263 84% 66%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 248 20% 14%;
+    --sidebar-accent-foreground: 255 25% 90%;
+    --sidebar-border: 252 20% 16%;
+    --sidebar-ring: 263 84% 66%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(ellipse 60% 40% at 20% -5%, hsla(263, 84%, 40%, 0.16), transparent 70%),
+      radial-gradient(ellipse 50% 35% at 85% 10%, hsla(190, 90%, 45%, 0.09), transparent 70%),
+      radial-gradient(ellipse 70% 45% at 50% 110%, hsla(263, 70%, 30%, 0.12), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: hsla(263, 84%, 66%, 0.4);
+  }
+}
+
+@layer utilities {
+  .font-pixel {
+    font-family: "Silkscreen", "IBM Plex Mono", monospace;
+  }
+
+  .text-glow-violet {
+    text-shadow:
+      0 0 12px hsla(263, 84%, 66%, 0.7),
+      0 0 40px hsla(263, 84%, 66%, 0.35);
+  }
+
+  .pixelated {
+    image-rendering: pixelated;
+  }
+
+  /* Blocky inset panel, like a Minecraft GUI slot */
+  .slot-panel {
+    background:
+      linear-gradient(180deg, hsla(250, 40%, 16%, 0.9), hsla(250, 40%, 10%, 0.9));
+    box-shadow:
+      inset 2px 2px 0 hsla(0, 0%, 100%, 0.07),
+      inset -2px -2px 0 hsla(0, 0%, 0%, 0.55),
+      0 0 0 1px hsla(252, 20%, 16%, 1);
+  }
+
+  .animate-float {
+    animation: float 5s ease-in-out infinite;
+  }
+
+  .animate-flicker {
+    animation: flicker 3.2s linear infinite;
+  }
+
+  .animate-scan {
+    animation: scan 7s linear infinite;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.55;
+  }
+  96% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(400%);
+  }
+}

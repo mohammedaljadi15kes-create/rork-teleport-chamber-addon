@@ -1,0 +1,10 @@
+{
+  "apps": [
+    {
+      "name": "Teleport Chamber Addon Studio",
+      "path": "web-teleport-chamber-addon-stu",
+      "framework": "web"
+    }
+  ],
+  "$schema": "https://rork.com/schema/rork.json"
+}
