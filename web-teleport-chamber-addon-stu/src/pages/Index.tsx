@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowDownToLine,
@@ -45,14 +45,6 @@ const STORAGE_KEY = "teleport-chamber-config-v1";
 const PLATFORM_KEY = "teleport-chamber-platform-v1";
 
 type Platform = "java" | "bedrock";
-
-function loadPlatform(): Platform {
-  try {
-    return localStorage.getItem(PLATFORM_KEY) === "bedrock" ? "bedrock" : "java";
-  } catch {
-    return "java";
-  }
-}
 
 const PLATFORMS: Array<{ id: Platform; title: string; sub: string }> = [
   { id: "java", title: "Java · Fabric", sub: "26.x · PC / Mac / Linux" },
@@ -114,21 +106,6 @@ function randomUuid(): string {
     const v = c === "x" ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
-}
-
-function loadConfig(): ChamberConfig {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_CONFIG, uuids: freshUuids() };
-    const parsed = JSON.parse(raw) as Partial<ChamberConfig>;
-    return {
-      ...DEFAULT_CONFIG,
-      ...parsed,
-      uuids: parsed.uuids ?? freshUuids(),
-    };
-  } catch {
-    return { ...DEFAULT_CONFIG, uuids: freshUuids() };
-  }
 }
 
 function freshUuids(): ChamberConfig["uuids"] {
@@ -235,16 +212,38 @@ function FileIcon({ name }: { name: string }) {
 /* ── Page ───────────────────────────────────────────────────────────────── */
 
 export default function Index() {
-  const [config, setConfig] = useState<ChamberConfig>(loadConfig);
-  const [platform, setPlatform] = useState<Platform>(loadPlatform);
+  const [config, setConfig] = useState<ChamberConfig>(() => ({
+    ...DEFAULT_CONFIG,
+    uuids: freshUuids(),
+  }));
+  const [platform, setPlatform] = useState<Platform>("java");
   const [isBuilding, setIsBuilding] = useState(false);
   const isJava = platform === "java";
 
+  // The page renders on the server first, where there is no localStorage: load the saved
+  // config after mount, then persist every later change.
+  const hydrated = useRef(false);
   useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<ChamberConfig>;
+        setConfig({ ...DEFAULT_CONFIG, ...parsed, uuids: parsed.uuids ?? freshUuids() });
+      }
+      if (localStorage.getItem(PLATFORM_KEY) === "bedrock") setPlatform("bedrock");
+    } catch {
+      // Corrupt storage: keep the defaults.
+    }
+    hydrated.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated.current) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
   }, [config]);
 
   useEffect(() => {
+    if (!hydrated.current) return;
     localStorage.setItem(PLATFORM_KEY, platform);
   }, [platform]);
 

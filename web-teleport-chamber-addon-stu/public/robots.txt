@@ -12,3 +12,4 @@ Allow: /
 
 User-agent: *
 Allow: /
+Sitemap: https://teleport-chamber-addon.rork.app/sitemap.xml
